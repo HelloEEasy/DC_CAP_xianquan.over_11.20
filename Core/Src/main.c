@@ -99,7 +99,8 @@ int main(void)
   HAL_TIM_Base_Init(&htim3);
   HAL_TIM_Base_Start_IT(&htim3);  // 启动TIM3定时器中断
 
-  HAL_UART_Receive_IT(&huart1, UART_Recv_IT, 4);
+  HAL_UART_Receive_IT(&huart1, UART_Recv_IT, 5);
+  debug_print("start OK ");
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -107,15 +108,28 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+    // debug_print("%d\r\n", &tim3_toggle_flag);
+
+    TIM3_HandlePendingToggle();
     if(cmd_ready != 0) {
       if (cmd_ready == 20) {
         tim3_arr = 249; // 对应 20Hz
         __HAL_TIM_SET_AUTORELOAD(&htim3, tim3_arr);
         debug_print("set 20hz OK ");
-      } else if (cmd_ready == 60) {
-        tim3_arr = 83;  // 对应 60Hz
+      } 
+      else if (cmd_ready == 10) {
+        tim3_arr = 499;  // 对应 10Hz
         __HAL_TIM_SET_AUTORELOAD(&htim3, tim3_arr);
-        debug_print("set 60hz OK ");
+        debug_print("set 10hz OK ");
+      }
+      else if (cmd_ready == 50) {
+        tim3_arr = 99;  // 对应 50Hz
+        __HAL_TIM_SET_AUTORELOAD(&htim3, tim3_arr);
+        debug_print("set 50hz OK ");
+      }else if (cmd_ready == 200) {
+        tim3_arr = 24;  // 对应 200Hz
+        __HAL_TIM_SET_AUTORELOAD(&htim3, tim3_arr);
+        debug_print("set 200hz OK ");
       } else if (cmd_ready == 100) {
         tim3_arr = 49;  // 对应 100Hz
         __HAL_TIM_SET_AUTORELOAD(&htim3, tim3_arr);
@@ -123,8 +137,9 @@ int main(void)
       }
       cmd_ready = 0;
     }
-    tim3_arr = 49;
+    // tim3_arr = 49;
     /* USER CODE BEGIN 3 */
+    
   }
   /* USER CODE END 3 */
 }
@@ -178,20 +193,34 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
   if(huart ==&huart1) {
-    /* 在此处添加接收完成后的处理代码 *///若两个字符串完全相同，返回 0；
-    	if(strcmp("f20", (char *)UART_Recv_IT)==0)
+    /* 在此处添加接收完成后的处理代码 *///若两个字符串完全相同，返回 0；+
+
+    	if(strcmp("00f10", (char *)UART_Recv_IT)==0)
 		  {
-			 cmd_ready = 20;
+			 cmd_ready = 10;
+       debug_print("cmd 10 OK ");
 		  }
-		  if(!strcmp("f60", (char *)UART_Recv_IT))
+		  if(!strcmp("00f20", (char *)UART_Recv_IT))
 		  {
-			  cmd_ready = 60;
+			  cmd_ready = 20;
+        debug_print("cmd 20 OK ");
 		  }
-		  if(!strcmp("f100", (char *)UART_Recv_IT))
+		  if(!strcmp("00f50", (char *)UART_Recv_IT))
+		  {
+			  cmd_ready = 50;
+        debug_print("cmd 50 OK ");
+		  }
+		  if(!strcmp("0f100", (char *)UART_Recv_IT))
 		  {
 			  cmd_ready = 100;
+        debug_print("cmd 100 OK ");
 		  }
-		  HAL_UART_Receive_IT(&huart1, UART_Recv_IT, 4);
+		  if(!strcmp("0f200", (char *)UART_Recv_IT))
+		  {
+			  cmd_ready = 200;
+        debug_print("cmd 200 OK ");
+		  }
+		  HAL_UART_Receive_IT(&huart1, UART_Recv_IT, 5);
   }
 }
 /* USER CODE END 4 */

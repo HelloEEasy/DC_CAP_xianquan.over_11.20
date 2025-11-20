@@ -1,6 +1,8 @@
 #ifndef __UART_CONTROL_H
 #define __UART_CONTROL_H
 
+#include <stdarg.h>
+
 #include <stdint.h>
 #include <stdbool.h>
 #include "main.h"
